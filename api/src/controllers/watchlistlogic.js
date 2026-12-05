@@ -1,12 +1,14 @@
 import { HttpError } from "../errors.js";
 import { WatchlistItem } from "../models/WatchlistItem.js";
 import { findByIdOr404 } from "../utils/findById.js";
+import { checkOwner } from "../utils/checkOwner.js";
 
 
 export async function listWatchlist(req, res) {
 
 
-  const filter = {};
+  // A watchlist is personal, so only the signed-in user's items are listed.
+  const filter = { owner: req.user._id };
 
   if (req.query.status) {
     filter.status = req.query.status;
@@ -70,9 +72,9 @@ export async function listWatchlist(req, res) {
 export async function getWatchlistItem(req, res) {
 
   const item = await findByIdOr404( WatchlistItem, req.params.id );
+  checkOwner(item, req.user);
   res.status(200).json(item);
 }
-
 
 export async function addWatchlistItem(req, res) {
   const data = req.body;
@@ -82,7 +84,8 @@ export async function addWatchlistItem(req, res) {
     name: data.name,
     status: data.status,
     episodesWatched: data.episodesWatched,
-    rating: data.rating
+    rating: data.rating,
+    owner: req.user._id
   });
   res.status(201).json(newItem);
 }
@@ -91,6 +94,8 @@ export async function addWatchlistItem(req, res) {
 
 export async function updateWatchlistItem(req, res) {
 
+  const existing = await findByIdOr404(WatchlistItem, req.params.id);
+  checkOwner(existing, req.user);
   const data = req.body;
   const updatedItem = await WatchlistItem.findByIdAndUpdate(
     req.params.id,
@@ -121,14 +126,12 @@ export async function updateWatchlistItem(req, res) {
 export async function deleteWatchlistItem(req, res) {
 
 
-  const deletedItem = await WatchlistItem.findByIdAndDelete(
-    req.params.id
-  );
-
-  if (!deletedItem) {
-    throw new HttpError(404, "WatchlistItem not found");
+  export async function deleteWatchlistItem(req, res) {
+    const item = await findByIdOr404(WatchlistItem, req.params.id);
+    checkOwner(item, req.user);
+  
+    await item.deleteOne();
+  
+    res.status(204).send();
   }
-
-
-  res.status(204).send();
 }

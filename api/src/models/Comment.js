@@ -32,6 +32,13 @@ const commentSchema = new mongoose.Schema(
       minlength: [1, "Comment text cannot be empty"],
       maxlength: [500, "Comment cannot be longer than 500 characters"],
     },
+
+    // The user who wrote this comment. It is set from the session, never from the request body.
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: [true, "Owner is required"],
+    }
   },
   {
     timestamps: true,

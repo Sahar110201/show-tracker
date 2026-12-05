@@ -3,6 +3,7 @@ import { HttpError } from "../errors.js";
 import { Comment } from "../models/Comment.js";
 import { WatchlistItem } from "../models/WatchlistItem.js";
 import { findByIdOr404 } from "../utils/findById.js";
+import { checkOwner } from "../utils/checkOwner.js";
 
 // The fields of the watchlist item that get sent with a populated comment.
 const linkedFields = "tvmazeId name status episodesWatched rating";
@@ -11,10 +12,11 @@ const linkedFields = "tvmazeId name status episodesWatched rating";
 // The form on the show page only knows the TVmaze id, so the matching watchlist
 // item is looked up here. A show that is not on the watchlist has no item to
 // link to, which is allowed, so the link is left empty.
-async function findLinkedItem(data) {
-  // An id sent by the caller wins. A bad id is a 404 and not a silent empty link.
+async function findLinkedItem(data, user) {
+  // An id sent by the caller wins, but it must be the user's own item.
   if (data.watchlistItem) {
     const item = await findByIdOr404(WatchlistItem, data.watchlistItem);
+    checkOwner(item, user);
     return item._id;
   }
 
@@ -24,7 +26,10 @@ async function findLinkedItem(data) {
     return null;
   }
 
-  const item = await WatchlistItem.findOne({ tvmazeId: data.tvmazeId }).select("_id");
+  const item = await WatchlistItem.findOne({
+    tvmazeId: data.tvmazeId,
+    owner: user._id,
+  }).select("_id");
 
   if (!item) {
     return null;
@@ -85,7 +90,8 @@ export async function createComment(req, res) {
   const comment = await Comment.create({
     tvmazeId: data.tvmazeId,
     text: data.text,
-    watchlistItem: await findLinkedItem(data),
+    watchlistItem: await findLinkedItem(data, req.user),
+    owner: req.user._id,
   });
 
   res.status(201).json(comment);
@@ -96,10 +102,11 @@ export async function createComment(req, res) {
 export async function updateComment(req, res) {
   const data = req.body ?? {};
   const comment = await findByIdOr404(Comment, req.params.id);
+  checkOwner(comment, req.user);
 
   comment.tvmazeId = data.tvmazeId;
   comment.text = data.text;
-  comment.watchlistItem = await findLinkedItem(data);
+  comment.watchlistItem = await findLinkedItem(data, req.user);
 
   // save() runs the schema rules, so a bad change is a 400 and not a saved mess.
   await comment.save();
@@ -110,6 +117,7 @@ export async function updateComment(req, res) {
 // This deletes the comment
 export async function deleteComment(req, res) {
   const comment = await findByIdOr404(Comment, req.params.id);
+  checkOwner(comment, req.user);
 
   await comment.deleteOne();
 

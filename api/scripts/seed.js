@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { connectDb } from "../src/db.js";
 import { WatchlistItem } from "../src/models/WatchlistItem.js";
 import { Comment } from "../src/models/Comment.js";
+import { User } from "../src/models/User.js";
 
 // These are 28 sample shows. The tvmazeId is the show's id on TVmaze so the detail page can load it and plan_to_watch items have no rating because nothing has been watched yet.
 const shows = [
@@ -41,8 +42,22 @@ await connectDb();
 const removedItems = await WatchlistItem.deleteMany({});
 const removedComments = await Comment.deleteMany({});
 
-// insertMany() runs the schema validation too so a typo in the data above fails.
-const items = await WatchlistItem.insertMany(shows);
+// The two demo users are created at the top of this script. Half of the items belong to each one.
+const ava = await User.findOne({ email: "ava@example.com" });
+const sam = await User.findOne({ email: "sam@example.com" });
+
+if (!ava || !sam) {
+  console.error("The demo users are missing. Create ava@example.com and sam@example.com in the seed before the items.");
+  process.exit(1);
+}
+
+// The first 14 shows belong to Ava and the other 14 to Sam. The numbers match the comment positions below.
+const items = await WatchlistItem.insertMany(
+  shows.map((show, index) => ({
+    ...show,
+    owner: index < 14 ? ava._id : sam._id,
+  }))
+);
 
 // Each comment points at a watchlist item by its _id. The number is the item's position in the list above.
 const comments = [
@@ -61,6 +76,7 @@ const insertedComments = await Comment.insertMany(
     text: comment.text,
     tvmazeId: items[comment.item].tvmazeId,
     watchlistItem: items[comment.item]._id,
+    owner: items[comment.item].owner,
   }))
 );
 

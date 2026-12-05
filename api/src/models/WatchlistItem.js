@@ -48,6 +48,14 @@ const watchlistItemSchema = new mongoose.Schema(
       min: [1, "Rating must be between 1 and 5"],
       max: [5, "Rating must be between 1 and 5"],
     },
+
+     // The user who added this item. It is set from the session, never from the request body.
+     
+     owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: [true, "Owner is required"],
+    },    
   },
   {
     timestamps: true,
