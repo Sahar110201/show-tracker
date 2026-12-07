@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/require-auth.js";
 
 // Importing the functions that jandle comment requests
 import {
@@ -19,13 +20,13 @@ router.get("/", listComments);
 router.get("/:id", getComment);
 
 // This creates a new comment
-router.post("/", createComment);
+router.post("/", requireAuth, createComment);
 
 // This updates the comment by ID
-router.put("/:id", updateComment);
+router.put("/:id", requireAuth, updateComment);
 
 // This deletes a comment by ID
-router.delete("/:id", deleteComment);
+router.delete("/:id", requireAuth, deleteComment);
 
 // This exports the router so that other files can use it as well
 export default router;
