@@ -124,14 +124,10 @@ export async function updateWatchlistItem(req, res) {
 
 
 export async function deleteWatchlistItem(req, res) {
+  const item = await findByIdOr404(WatchlistItem, req.params.id);
+  checkOwner(item, req.user);
 
+  await item.deleteOne();
 
-  export async function deleteWatchlistItem(req, res) {
-    const item = await findByIdOr404(WatchlistItem, req.params.id);
-    checkOwner(item, req.user);
-  
-    await item.deleteOne();
-  
-    res.status(204).send();
-  }
+  res.status(204).send();
 }

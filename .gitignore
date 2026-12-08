@@ -70,6 +70,9 @@ web_modules/
 .env.*
 !.env.example
 
+# curl cookie jar from the auth tests, it holds a live session
+cookies.txt
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
