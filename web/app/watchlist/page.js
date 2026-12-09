@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Watchlist",
@@ -66,13 +68,21 @@ function watchlistHref(choices) {
 }
 
 // Function that fetches the watchlist from our Express API
-async function getWatchlist(choices) {
+async function getWatchlist(choices, cookieHeader) {
   const res = await fetch(
     process.env.API_URL + "/api/watchlist?" + buildQuery(choices),
     {
       cache: "no-store",
+      headers: {
+        Cookie: cookieHeader,
+      },
     }
   );
+
+  // If nobody is signed in, send them to the login page
+  if (res.status === 401) {
+    redirect("/login");
+  }
 
   // If API requests fail, the error code would display
   if (!res.ok) {
@@ -121,7 +131,14 @@ export default async function WatchlistPage({ searchParams }) {
   const params = await searchParams;
   const choices = readChoices(params);
 
-  const { items, total, pages } = await getWatchlist(choices);
+  // Forward the browser's session cookie to our Express API
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore.toString();
+
+  const { items, total, pages } = await getWatchlist(
+    choices,
+    cookieHeader
+  );
 
   // The last page, used to turn the Next button off. An empty list still has one page.
   let lastPage = pages;

@@ -1,16 +1,25 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "../components/AuthContext";
 
 // Form that allows a person to add a show to the watchlist
 export default function AddPage() {
   const router = useRouter();
+  const { user, loading } = useAuth();
   const [tvmazeId, setTvmazeId] = useState("");
   const [status, setStatus] = useState("plan_to_watch");
   const [episodesWatched, setEpisodesWatched] = useState("0");
   const [rating, setRating] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  // If nobody is signed in, send them to the login page
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [loading, user, router]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -47,6 +56,12 @@ export default function AddPage() {
 
       const body = await response.json();
 
+      // If the session ended, send the user to the login page
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
       if (!response.ok) {
         if (body.error && body.error.details) {
           const messages = Object.values(body.error.details);
@@ -75,6 +90,11 @@ export default function AddPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  // Wait until the account check is finished before showing the form
+  if (loading || !user) {
+    return <p>Checking account, wait</p>;
   }
 
   return (

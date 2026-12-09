@@ -2,6 +2,8 @@ import Link from "next/link";
 import "./globals.css";
 import FlashMessage from "./components/FlashMessage";
 import { MessageProvider } from "./components/MessageContext";
+import { AuthProvider } from "./components/AuthContext";
+import AuthNav from "./components/AuthNav";
 
 export const metadata = {
   title: {
@@ -17,22 +19,25 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <MessageProvider>
-          <header>
-            <nav>
-              <Link href="/">Show Tracker</Link>
-              <Link href="/watchlist">Watchlist</Link>
-              <Link href="/search">Search</Link>
-              <Link href="/comments">Comments</Link>
-              <Link href="/add">Add show</Link>
-            </nav>
-          </header>
-          <main>
-            {/* The green bar with messages like "Comment added" */}
-            <FlashMessage />
-            {children}
-          </main>
-        </MessageProvider>
+        <AuthProvider>
+          <MessageProvider>
+            <header>
+              <nav>
+                <Link href="/">Show Tracker</Link>
+                <Link href="/watchlist">Watchlist</Link>
+                <Link href="/search">Search</Link>
+                <Link href="/comments">Comments</Link>
+                <Link href="/add">Add show</Link>
+                <AuthNav />
+              </nav>
+            </header>
+            <main>
+              {/* The green bar with messages like comment added */}
+              <FlashMessage />
+              {children}
+            </main>
+          </MessageProvider>
+        </AuthProvider>
       </body>
     </html>
   );

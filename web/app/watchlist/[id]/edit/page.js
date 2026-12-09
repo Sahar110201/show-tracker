@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { useAuth } from "../../../components/AuthContext";
 
 // Form for editing an existing watchlist item
 export default function EditPage() {
   const router = useRouter();
   const params = useParams();
+  const { user, loading } = useAuth();
 
   // Get the watchlist item ID from the URL, Tvmaze ID, status, episodes watched, and rating from the form state
   const watchlistId = params.id;
@@ -14,11 +16,20 @@ export default function EditPage() {
   const [episodesWatched, setEpisodesWatched] = useState("");
   const [rating, setRating] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  // If nobody is signed in, send them to the login page
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [loading, user, router]);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     setSaving(true);
+    setError("");
 
     // This will send a updated item to the API to update the watchlist item with the new values
     try {
@@ -27,7 +38,9 @@ export default function EditPage() {
       );
 
       if (!showResponse.ok) {
-        throw new Error("Show could not be found");
+        setError("Show could not be found.");
+        setSaving(false);
+        return;
       }
 
       const show = await showResponse.json();
@@ -49,8 +62,23 @@ export default function EditPage() {
         }
       );
 
+      // If the user is signed out, send them to the login page
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      // If the user does not own the item, show an error
+      if (response.status === 403) {
+        setError("You are not allowed to edit this watchlist item.");
+        setSaving(false);
+        return;
+      }
+
       if (!response.ok) {
-        throw new Error("Update failed");
+        setError("Could not update watchlist item.");
+        setSaving(false);
+        return;
       }
 
       // This will push the user back to watchlist page after his changes have been saved
@@ -58,10 +86,15 @@ export default function EditPage() {
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("Could not update watchlist item.");
+      setError("Could not update watchlist item.");
     } finally {
       setSaving(false);
     }
+  }
+
+  // Wait until the account check is finished before showing the form
+  if (loading || !user) {
+    return <p>Checking account...</p>;
   }
 
   return (
@@ -134,6 +167,7 @@ export default function EditPage() {
           </label>
         </p>
 
+        {error && <p className="field-error">{error}</p>}
         <button type="submit" disabled={saving} > {saving ? "Saving..." : "Save"}
         </button>
       </form>

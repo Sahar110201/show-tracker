@@ -4,10 +4,15 @@
 // and a delete button. The show page only has to write <CommentsSection tvmazeId={...} />.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useMessage } from './MessageContext';
+import { useAuth } from './AuthContext';
 import { getFieldErrors } from './formErrors';
 
 export default function CommentsSection({ tvmazeId }) {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+
   // The comments for this show
   const [comments, setComments] = useState([]);
 
@@ -55,6 +60,12 @@ export default function CommentsSection({ tvmazeId }) {
     // Stops the browser from reloading the page
     event.preventDefault();
 
+    // A signed-out user has to login before adding a comment
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
     setSaving(true);
     setErrors({});
 
@@ -67,6 +78,12 @@ export default function CommentsSection({ tvmazeId }) {
       });
 
       const body = await res.json();
+
+      // If the session ended, send the user to the login page
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
 
       // 400 means the API did not like the data, so show the message next to the box
       if (res.status === 400) {
@@ -92,8 +109,26 @@ export default function CommentsSection({ tvmazeId }) {
 
   // Runs when the user clicks Delete on one comment.
   async function handleDelete(id) {
+    // A signed-out user has to login before deleting a comment
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
     try {
       const res = await fetch('/api/comments/' + id, { method: 'DELETE' });
+
+      // If the session ended, sends the user to the login page
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
+
+      // Allows the person who wrote the comment to delete it
+      if (res.status === 403) {
+        setErrors({ form: 'You are not allowed to delete this comment.' });
+        return;
+      }
 
       if (!res.ok) {
         throw new Error('Could not delete the comment');
@@ -122,12 +157,15 @@ export default function CommentsSection({ tvmazeId }) {
           // key tells React which comment is which when the list changes
           <li key={comment.id} className="comment">
             <p className="comment-text">{comment.text}</p>
-            <p className="comment-actions">
-              <Link href={'/comments/' + comment.id + '/edit'}>Edit</Link>
-              <button type="button" onClick={() => handleDelete(comment.id)}>
-                Delete
-              </button>
-            </p>
+
+            {!authLoading && user && comment.owner === user.id && (
+              <p className="comment-actions">
+                <Link href={'/comments/' + comment.id + '/edit'}>Edit</Link>
+                <button type="button" onClick={() => handleDelete(comment.id)}>
+                  Delete
+                </button>
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -138,7 +176,7 @@ export default function CommentsSection({ tvmazeId }) {
     <section>
       {list}
 
-      {/* The form that adds a new comment */}
+      
       <form onSubmit={handleCreate} className="comment-form">
         <label htmlFor="text">Add a comment</label>
         <textarea
@@ -150,15 +188,10 @@ export default function CommentsSection({ tvmazeId }) {
           placeholder="What did you think of this show?"
         />
 
-        {/* The message for the text box, sent back by the API */}
         {errors.text && <p className="field-error">{errors.text}</p>}
-
-        {/* A problem that is not about one box */}
         {errors.form && <p className="field-error">{errors.form}</p>}
-
-        {/* The button turns off while the comment is being sent */}
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Post comment'}
+        <button type="submit" disabled={saving || authLoading}>
+          {saving ? 'Saving' : 'Post comment'}
         </button>
       </form>
     </section>

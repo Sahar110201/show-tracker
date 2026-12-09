@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useMessage } from '../../../components/MessageContext';
+import { useAuth } from '../../../components/AuthContext';
 import { getFieldErrors } from '../../../components/formErrors';
 
 export default function EditCommentPage() {
@@ -15,6 +16,7 @@ export default function EditCommentPage() {
 
   const router = useRouter();
   const { showMessage } = useMessage();
+  const { user, loading: authLoading } = useAuth();
 
   // The comment we are editing. It stays null until it has loaded.
   const [comment, setComment] = useState(null);
@@ -30,6 +32,13 @@ export default function EditCommentPage() {
 
   // A message for when the comment cannot be loaded at all
   const [loadError, setLoadError] = useState('');
+
+  // If nobody is signed in, send them to the login page
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [authLoading, user, router]);
 
   // Load the one comment we are editing, so the box starts with its text in it.
   useEffect(() => {
@@ -64,6 +73,12 @@ export default function EditCommentPage() {
   async function handleSave(event) {
     event.preventDefault();
 
+    // A signed out user has to login before editing a comment
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
     setSaving(true);
     setErrors({});
 
@@ -76,6 +91,19 @@ export default function EditCommentPage() {
       });
 
       const body = await res.json();
+
+      // If the session ended, send the user to the login page
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
+
+      // If the signed in user does not own the comment, show an error
+      if (res.status === 403) {
+        setErrors({ form: 'You are not allowed to edit this comment.' });
+        setSaving(false);
+        return;
+      }
 
       // 400 means the API did not like the data, so show the message next to the box
       if (res.status === 400) {
@@ -95,6 +123,10 @@ export default function EditCommentPage() {
       setErrors({ form: 'The comment could not be saved. Please try again.' });
       setSaving(false);
     }
+  }
+
+  if (authLoading || !user) {
+    return <p>Checking account</p>;
   }
 
   if (loading) {
