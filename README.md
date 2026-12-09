@@ -18,6 +18,19 @@ Misha: I had to use Claude to debug my watchlistlogic.js when I would get errors
 
 Randy: Used Claude code with debugging /controller/show.js, /routes/shows.js, tvmaze.js, server,js  and implementing TVmaze API and used it help me with the file structure. For M4 I used Claude to explain how Mongoose populate() and the ref field work, because I was not sure why my watchlistItem field kept coming back as just an id. I also asked it why my comment validation messages were not reaching the form, and it pointed out that I had left the old zod check in the controller so the model rules were never being run. When I was building the filter and sort controls on the watchlist page I asked it how searchParams works in Next.js 16, since it is a promise now and has to be awaited, and I used it to check my understanding of why a plain form was a better fit there than a client component.
 
+M5:
+
+For my M5 contribution (authentication system), I used Cursor with Claude to help scaffold the auth implementation based on the requirements my team agreed on (sign up, sign in, sessions, security). I provided the full task breakdown as a prompt and Cursor generated the initial code for:
+
+The User model with bcryptjs password hashing
+The four auth routes (register, login, logout, me)
+Session setup with express-session and connect-mongo
+Helmet and rate-limiting middleware
+Updates to the seed script and .env.example
+
+I also used Claude (claude.ai) to help troubleshoot git issues when cloning and running the project locally, including fixing a missing require-auth.js file and a duplicate function declaration in watchlistlogic.js on the main branch.
+
+
 ## Changes from the wireframes
 
 Sahar
