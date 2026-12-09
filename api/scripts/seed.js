@@ -41,8 +41,21 @@ await connectDb();
 // Start from clean collections so running the script twice does not double the data.
 const removedItems = await WatchlistItem.deleteMany({});
 const removedComments = await Comment.deleteMany({});
+const removedUsers = await User.deleteMany({});
 
-// The two demo users are created at the top of this script. Half of the items belong to each one.
+// The two demo users. These are test accounts for local use only, so their
+// passwords are written here on purpose. create() runs the model hook that hashes them.
+const demoUsers = [
+  { email: "ava@example.com", password: "ava-password-123" },
+  { email: "sam@example.com", password: "sam-password-123" },
+];
+
+const users = [];
+for (const demoUser of demoUsers) {
+  users.push(await User.create(demoUser));
+}
+
+// Half of the items belong to each user.
 const ava = await User.findOne({ email: "ava@example.com" });
 const sam = await User.findOne({ email: "sam@example.com" });
 
@@ -81,9 +94,11 @@ const insertedComments = await Comment.insertMany(
 );
 
 // This makes each collection's indexes match its schema.
+await User.syncIndexes();
 await WatchlistItem.syncIndexes();
 await Comment.syncIndexes();
 
+console.log(`Users: removed ${removedUsers.deletedCount}, inserted ${users.length}`);
 console.log(`Watchlist: removed ${removedItems.deletedCount}, inserted ${items.length}`);
 console.log(`Comments: removed ${removedComments.deletedCount}, inserted ${insertedComments.length}`);
 

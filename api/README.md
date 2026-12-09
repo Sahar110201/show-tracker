@@ -12,14 +12,31 @@ The server runs on http://localhost:4000.
 
 ## Environment variables
 
+Copy `api/.env.example` to `api/.env` and fill in your own values. Never commit `.env`.
+
 | Variable | Default | Description |
 |---|---|---|
 | PORT | 4000 | Port the server listens on |
+| MONGODB_URI | none, required | Your MongoDB connection string |
+| SESSION_SECRET | none, required | The secret that signs the session cookie. The server will not start without it |
+| NODE_ENV | development | Set to `production` when deployed. The session cookie is then only sent over HTTPS |
+
+`SESSION_SECRET` should be a long random string that is only in your own `.env`.
+You can make one with:
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+If it is missing, the server stops with `SESSION_SECRET is not set` instead of
+starting. Changing it signs everyone out, because the old cookies no longer match.
 
 ## Endpoints
 
 | Method | Path | Description |
 |---|---|---|
+| POST | /api/auth/register | Create an account and sign in. Rate limited |
+| POST | /api/auth/login | Sign in with email and password. Rate limited |
+| POST | /api/auth/logout | Sign out |
+| GET | /api/auth/me | The signed-in user, or a 401 |
 | GET | /api/comments | List all comments. `?tvmazeId=` or `?watchlistItem=` narrows the list down |
 | GET | /api/comments/:id | Get one comment **with its watchlist item included** (populate) |
 | POST | /api/comments | Create a comment |
@@ -54,6 +71,95 @@ A comment is stored in the `comments` collection with these fields:
 show page only knows the TVmaze id, so the API looks up the watchlist item with
 that `tvmazeId` and links the comment to it. A show that has not been added to
 the watchlist yet still accepts comments, and its `watchlistItem` stays `null`.
+
+## Sign up, sign in and security
+
+### The user model
+
+A user is stored in the `users` collection with these fields:
+
+| Field | Type | Rules |
+|---|---|---|
+| email | String | Required, unique, trimmed, stored in lowercase, must look like an email |
+| passwordHash | String | The bcryptjs hash of the password. Never sent in any response |
+| createdAt, updatedAt | Date | Added automatically |
+
+The password itself is never stored. It has to be at least 8 characters and at
+most 72 bytes, because bcrypt ignores anything after 72 bytes. A password with
+accented letters or emoji can hit 72 bytes before it reaches 72 characters.
+
+### How it works
+
+- Signing up or signing in starts a brand new session, so a session id someone
+  had before is useless afterwards. Sessions are stored in MongoDB in the
+  `sessions` collection and last 7 days.
+- The session cookie is called `sid` and is `httpOnly`, `sameSite: 'lax'`, and
+  `secure` when `NODE_ENV` is `production`.
+- A wrong email and a wrong password both answer 401 with
+  `Email or password is incorrect`, so the login form cannot be used to find
+  out who has an account.
+- `helmet()` adds the standard security headers to every response.
+- Register and login each allow 10 tries per 15 minutes from one IP address.
+  After that they answer 429 until the window is over.
+
+### Demo accounts
+
+`npm run seed` creates two test users. Each one owns 14 of the watchlist items.
+These are local test accounts only.
+
+| Email | Password |
+|---|---|
+| ava@example.com | ava-password-123 |
+| sam@example.com | sam-password-123 |
+
+### Testing auth
+
+The session is a cookie, so curl has to save it with `-c` and send it back
+with `-b`. On Windows PowerShell use `curl.exe` and escape the quotes in the
+body as described in the comments tests below.
+
+Register (201). The reply is the new user without the hash, and a `sid` cookie is set:
+```
+curl -i -c cookies.txt -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email": "new@example.com", "password": "password123"}'
+```
+
+Password too short (400):
+```
+curl -i -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email": "a@example.com", "password": "short"}'
+```
+
+Email already used (409):
+```
+curl -i -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email": "ava@example.com", "password": "password123"}'
+```
+
+Log in (200):
+```
+curl -i -c cookies.txt -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d '{"email": "ava@example.com", "password": "ava-password-123"}'
+```
+
+Wrong password or unknown email (401, both with the same message):
+```
+curl -i -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d '{"email": "ava@example.com", "password": "wrong-password"}'
+curl -i -X POST http://localhost:4000/api/auth/login -H "Content-Type: application/json" -d '{"email": "nobody@example.com", "password": "wrong-password"}'
+```
+
+Who am I (200 when signed in, 401 without the cookie):
+```
+curl -i -b cookies.txt http://localhost:4000/api/auth/me
+curl -i http://localhost:4000/api/auth/me
+```
+
+Log out (204). After this, `/api/auth/me` with the same cookie is a 401:
+```
+curl -i -b cookies.txt -X POST http://localhost:4000/api/auth/logout
+```
+
+Rate limit (429). Run the wrong password login 11 times in a row and the last
+one answers `Too many attempts. Please wait a few minutes and try again.`
+
+The watchlist routes and the add, change and delete comment routes need the
+cookie too, so add `-b cookies.txt` to those commands after logging in.
 
 ## Testing
 
@@ -320,6 +426,8 @@ The API stores its data in MongoDB with Mongoose.
 |---|---|
 | PORT | Port the server listens on (default 4000) |
 | MONGODB_URI | Your MongoDB connection string |
+| SESSION_SECRET | A long random string that signs the session cookie. Required |
+| NODE_ENV | `production` when deployed, which makes the session cookie HTTPS only |
 
 ## Seed data
 
@@ -328,7 +436,7 @@ cd api
 npm run seed
 ```
 
-This deletes and re-creates the sample data for every model, with 28 watchlist items and a few comments. Run it again any time to reset the data. It is a script, not a route, so nobody can reset the data through the API.
+This deletes and re-creates the sample data for every model, with the two demo users, 28 watchlist items and a few comments. Run it again any time to reset the data. It is a script, not a route, so nobody can reset the data through the API.
 
 ## Watchlist list endpoint: query parameters
 
