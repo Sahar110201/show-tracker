@@ -22,6 +22,10 @@ I set up the web app and added the rewrite that sends /api requests to the Expre
 
 For M4 I connected the API to MongoDB with Mongoose. I wrote `db.js` which turns on `sanitizeFilter`and stops with a clear message if `MONGODB_URI` is missing and connects before the server even starts listening. I also added `MONGODB_URI` with a fake value to `.env.example`. I also updated the error handler so Mongoose validation errors and bad values give a 400 with field details and I also wrote a `findById` helper so a badly formed id or a missing document can give a 404. I also made the shared `toJSON` options that rename `_id` to `id` so the frontend keeps working, and I updated `formErrors.js` so the forms show the field errors from the API. I also wrote the seed script and Readme. 
 
+## M5: Sign up, sign in and security
+
+For M5 I made sure that only the right people are able to change things. I also made the routes that add, edit or delete the watchlist items and comments and it requires the user to login so someone who is not logged in will get a 401 error. I also added an owner to every watchlist item and comment and the owner is saved from the logged-in user, never from what the user sends. I also made it so a user cannot edit or delete someone else's item and they get a 403 error even if they try. The watchlist now only shows the user that is logged in its own items. I also updated the seed script so every item and comment has an owner. 
+
 ## Misha
 
 ## M1: Proposal Plan
@@ -42,7 +46,11 @@ For M3, I worked on the Watchlist portion of the frontend. I created a Watchlist
 
 # M4: MongoDB persistence
 
-For M4, I created WatchlistItem.js to move our watchlist to MongoDB using mongoose. It is made to make sure the data doesn't disappear when we would turn off the site when testing it. I also added filtering, sorting, pagination and a new "episode watched" section where a person can track on which episode they are and update their rating as they are going along the show they are watching. 
+For M4, I created WatchlistItem.js to move our watchlist to MongoDB using mongoose. It is made to make sure the data doesn't disappear when we would turn off the site when testing it. I also added filtering, sorting, pagination and a new "episode watched" section where a person can track on which episode they are and update their rating as they are going along the show they are watching.
+
+## M5: Sign up, sign in and security
+
+For M5, I was responsible on frontend side of the project. I created the login and register pages that would allow users to create their accounts to have their own Watchlists and comments section they can create and edit their own comments. I added AuthContext where the website checks sign in users. I also changed the header where a signed out user will see a login and register button and a signed in person will see their email and an option to logout of the page. We also have protected pages for each user that only they can access while signed out users will be pushed to login page to access their own. Comment section allows every user to see each other comments, however it will restrict them from editing each other comment (only user's own comments can be edited).  
 
 ## Randy
 
