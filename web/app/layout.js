@@ -4,6 +4,7 @@ import FlashMessage from "./components/FlashMessage";
 import { MessageProvider } from "./components/MessageContext";
 import { AuthProvider } from "./components/AuthContext";
 import AuthNav from "./components/AuthNav";
+import ThemeToggle from "./components/ThemeToggle";
 
 export const metadata = {
   title: {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
                 <Link href="/comments">Comments</Link>
                 <Link href="/add">Add show</Link>
                 <AuthNav />
+                <ThemeToggle />
               </nav>
             </header>
             <main>
