@@ -10,6 +10,17 @@
   --gold: #f5b942;
 }
 
+[data-theme='dark'] {
+  --background: #12161d;
+  --text: #f1f5f9;
+  --muted: #a7b0bf;
+  --accent: #60a5fa;
+  --accent-soft: #1e293b;
+  --border: #374151;
+  --card: #1c2430;
+  --gold: #f5b942;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -562,3 +573,137 @@ details td:last-child {
   color: #c23b3b;
   font-size: 0.9rem;
 }
+
+.theme-toggle {
+  padding: 0.4rem 0.8rem;
+  border-color: var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  header {
+    padding: 0.75rem 1rem;
+  }
+
+  header nav {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  header a:first-child {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  main {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  form[action='/search'] {
+    flex-direction: column;
+  }
+
+  form[action='/search'] input {
+    width: 100%;
+    max-width: none;
+  }
+
+  form[action='/search'] button {
+    width: 100%;
+  }
+
+  .result-row {
+    gap: 1rem;
+  }
+
+  .result-row img,
+  .no-poster {
+    width: 80px;
+    height: 120px;
+  }
+
+  .hero {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .hero-info {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+  }
+
+  details {
+    overflow-x: auto;
+  }
+
+  .comment-form {
+    width: 100%;
+  }
+
+  .comment-form button {
+    width: 100%;
+  }
+
+  .list-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-controls select,
+  .list-controls button {
+    width: 100%;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+}
+
+  .hero {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .hero img {
+    width: 160px;
+  }
+
+  .hero-info {
+    min-width: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .badges,
+  .tags {
+    justify-content: center;
+  }
+
+  .summary {
+    width: 100%;
+    text-align: left;
+  }

@@ -1,3 +1,7 @@
+if (!process.env.API_URL) {
+  throw new Error("API_URL is not set");
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   //Cache Components are off. Next.js 16.4 turns them on by default for new apps.
