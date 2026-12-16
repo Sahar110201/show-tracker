@@ -9,11 +9,11 @@ Show Tracker is a website where you keep a personal watchlist of TV shows. You c
 
 ## Live site
 
-- Website: PLACEHOLDER-VERCEL-ADDRESS
-- API: PLACEHOLDER-RENDER-ADDRESS
-- Presentation video: PLACEHOLDER-YOUTUBE-LINK
+- Website: https://show-tracker.vercel.app/
+- API: https://show-tracker-api.onrender.com/
+- Presentation video: YOUTUBE LINK GOES HERE
 
-The API runs on Render's free plan which sleeps when it is not in use so thqt the first request after a break can take up to 2 minutes.
+The API runs on Render's free plan which sleeps when it is not in use so that the first request after a break can take up to 2 minutes.
 
 ## Test account
 
