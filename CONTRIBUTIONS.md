@@ -56,6 +56,10 @@ For M4, I created WatchlistItem.js to move our watchlist to MongoDB using mongoo
 
 For M5, I was responsible on frontend side of the project. I created the login and register pages that would allow users to create their accounts to have their own Watchlists and comments section they can create and edit their own comments. I added AuthContext where the website checks sign in users. I also changed the header where a signed out user will see a login and register button and a signed in person will see their email and an option to logout of the page. We also have protected pages for each user that only they can access while signed out users will be pushed to login page to access their own. Comment section allows every user to see each other comments, however it will restrict them from editing each other comment (only user's own comments can be edited).  
 
+## M6: Deployment, presentation and walkthrough
+
+For M6, I was focusing on improving the frontend design for the phone side, adjusting buttons, navigation, forms and show details page to fit to the small screens. I also added Dark Mode toggle, allowing people to switch themes if they want to. I was also responsible in collecting videos for presentation and pushing them to my YouTube channel for our group. 
+
 ## Randy
 
 ## M1: Proposal Plan
@@ -84,3 +88,16 @@ I tested all of it with curl and in the browser, and wrote the comments tests, t
 
 For M5 I built the backend for accounts and security, and pushed it early because the ownership checks and the frontend login pages depend on it. I installed bcryptjs, express-session, connect-mongo, helmet and express-rate-limit. I wrote the User model in api/src/models/User.js with a unique email and a password that is only stored as a bcryptjs hash. The password has to be at least 8 characters and at most 72 bytes, because bcrypt ignores anything after 72 bytes, and the hash is left out of every query and every JSON reply so it can never be sent back. I added the four routes in api/src/routes/auth.js: register, login, logout and me, which answers with the signed-in user or a 401. A wrong email and a wrong password give the same 401 message so the login form cannot be used to check who has an account. Sessions are stored in MongoDB with connect-mongo, the cookie is httpOnly, sameSite lax and secure in production, and register and login both start a brand new session. The server refuses to start if SESSION_SECRET is missing. I wrote the requireAuth middleware that the watchlist and comment routes use, added helmet() to the app, and put a rate limit of 10 tries per 15 minutes on register and login that answers 429. I added the two demo users to the seed script, checked that no secrets were ever committed to the repo or its history, added SESSION_SECRET and NODE_ENV with fake values to api/.env.example, and wrote the auth and environment variable sections of api/README.md.
 
+M6 API and database:
+
+1. Health route, clean shutdown, trust proxy, engine version
+You added a simple /api/health endpoint — it's just a URL that returns "I'm alive" so the hosting service (Render) can check if your server is running. Clean shutdown means your server closes its database connection properly when it stops, instead of just cutting off. trust proxy is a setting needed when your app sits behind Render's servers. And you set the Node version to 24 so Render knows which version to use.
+
+2. Atlas database setup
+You created a new MongoDB Atlas user specifically for this app (not sharing someone's personal login), and you opened up the network settings so Render's servers are allowed to connect to the database.
+
+3. Render deployment
+You set up the actual hosting on Render — created the web service, added the environment variables (like the database connection string and any secret keys), and pointed the health check to /api/health so Render knows how to monitor the app.
+
+4. Seeding the live database
+You ran a script to populate the production database with starter data, and created a test account with a unique password so the team (or a marker) can log in and try the app without signing up.
