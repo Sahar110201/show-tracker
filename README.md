@@ -1,8 +1,29 @@
 # Show Tracker
 
-Welcome to CPAN 212 Group 7 Project:
+Show Tracker is a website where you keep a personal watchlist of TV shows. You can search for a show, mark it as plan to watch, watching, finished or dropped, log how many episodes you have watched, rate it from 1 to 5, and leave comments. Show details and episode lists come from the TVmaze API. Every user has their own account and can only change their own items.
 
-Made by:
+![Search page](docs/screenshots/search.png)
+![Show details page](docs/screenshots/details.png)
+![Watchlist page](docs/screenshots/watchlist.png)
+
+## Live site
+
+- Website: PLACEHOLDER-VERCEL-ADDRESS
+- API: PLACEHOLDER-RENDER-ADDRESS
+- Presentation video: PLACEHOLDER-YOUTUBE-LINK
+
+The API runs on Render's free plan which sleeps when it is not in use so thqt the first request after a break can take up to 2 minutes.
+
+## Test account
+
+- Email: PLACEHOLDER-EMAIL
+- Password: PLACEHOLDER-PASSWORD
+
+This account already owns some shows and comments.
+
+## Members
+
+CPAN 212 Group 7.
 
 Sahar (Sahar110201)
 
@@ -10,9 +31,29 @@ Misha (KiPMaster127-code)
 
 Randy (randyrampersaud1337)
 
+## Tech stack
+
+Next.js 16 (Vercel), Express 5 (Render), MongoDB Atlas with Mongoose, express-session with connect-mongo, bcryptjs, helmet, express-rate-limit, and the TVmaze API.
+
+## Run it on your computer
+
+1. API: `cd api`, then `npm install`. Copy `.env.example` to `.env` and fill in `MONGODB_URI` and `SESSION_SECRET`. Run `npm run seed` to add sample data, then `npm run dev`. The API runs on http://localhost:4000.
+2. Website: `cd web`, then `npm install`. Copy `.env.example` to `.env.local` and set `API_URL=http://localhost:4000`. Run `npm run dev`. The website runs on http://localhost:3000.
+
+Start the API first.
+
+## Beyond the checklist
+
+PLACEHOLDER-FEATURE-NAME, built by PLACEHOLDER-NAME. PLACEHOLDER-ONE-OR-TWO-SENTENCES.
+
+## Known problems
+
+- The first request after a break is slow because the free API plan sleeps.
+- PLACEHOLDER-ANOTHER-HONEST-PROBLEM (or delete this line)
+
 ## AI use
 
-Sahar: I used Claude to help correct my code and debug the code for M2 and M3. Whenever I got stuck somewhere or I kept getting erorrs, I copy pasted my code into claude to ask for its help and see where I went wrong. For M4, I used claude and ChatGPT when I got stuck and should not connect the MangoDB properly. I also got stuck on a error handler code where I was not able to figure out where I was wrong and when I pasted that code onto Claude, it showed me a typo. Additionaly, the seed.js I was also stuck on that where I asked for Calude's help. For M5, I used Claude to confirm whether the code was correct and help me understand what mistakes were made.
+Sahar: I used Claude to help correct my code and debug the code for M2 and M3. Whenever I got stuck somewhere or I kept getting erorrs, I copy pasted my code into claude to ask for its help and see where I went wrong. For M4, I used claude and ChatGPT when I got stuck and should not connect the MangoDB properly. I also got stuck on a error handler code where I was not able to figure out where I was wrong and when I pasted that code onto Claude, it showed me a typo. Additionaly, the seed.js I was also stuck on that where I asked for Calude's help. For M5, I used Claude to confirm whether the code was correct and help me understand what mistakes were made. For M6, I not use claude as much, I only used it see explain the deplotment steps from out course notes. 
 
 Misha: I had to use Claude to debug my watchlistlogic.js when I would get errors and explain what some of the errors would mean in order to fix the problem. For M3, I used it to help me debug the wactchlist/page.js. For M4 I used ChatGPT to help me setup my MongoDB correctly, originally I've had problem connecting the project to Atlas and the seed would give out querrySrv error. For M5, I used Claude at the beginning when I was pulling Randy and Sahar's work into my project. I ran into my first merge conflict in watchlistlogic.js, Claude has helped me to understand what git stash does and how it could temporarily save my local changes. After pulling from the branch, I restored my changes, compared both versions of the file, removed the conflict, and kept both my existing watchlist work. After that I used it to help me fix the errors when writing codes. 
 
