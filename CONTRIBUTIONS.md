@@ -56,6 +56,10 @@ For M4, I created WatchlistItem.js to move our watchlist to MongoDB using mongoo
 
 For M5, I was responsible on frontend side of the project. I created the login and register pages that would allow users to create their accounts to have their own Watchlists and comments section they can create and edit their own comments. I added AuthContext where the website checks sign in users. I also changed the header where a signed out user will see a login and register button and a signed in person will see their email and an option to logout of the page. We also have protected pages for each user that only they can access while signed out users will be pushed to login page to access their own. Comment section allows every user to see each other comments, however it will restrict them from editing each other comment (only user's own comments can be edited).  
 
+## M6: Deployment, presentation and walkthrough
+
+For M6, I was focusing on improving the frontend design for the phone side, adjusting buttons, navigation, forms and show details page to fit to the small screens. I also added Dark Mode toggle, allowing people to switch themes if they want to. I was also responsible in collecting videos for presentation and pushing them to my YouTube channel for our group. 
+
 ## Randy
 
 ## M1: Proposal Plan
