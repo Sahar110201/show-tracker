@@ -16,8 +16,8 @@ The API runs on Render's free plan which sleeps when it is not in use so thqt th
 
 ## Test account
 
-- Email: PLACEHOLDER-EMAIL
-- Password: PLACEHOLDER-PASSWORD
+- Email: demoexample1@gmail.com
+- Password: class1234
 
 This account already owns some shows and comments.
 
@@ -44,12 +44,12 @@ Start the API first.
 
 ## Beyond the checklist
 
-PLACEHOLDER-FEATURE-NAME, built by PLACEHOLDER-NAME. PLACEHOLDER-ONE-OR-TWO-SENTENCES.
+ThemeToggle built by Misha (KiPMaster127-code).
+This toggle allows users to switch between light and dark themes, providing a more comfortable viewing experience and improving accessibility across the application.
 
 ## Known problems
 
 - The first request after a break is slow because the free API plan sleeps.
-- PLACEHOLDER-ANOTHER-HONEST-PROBLEM (or delete this line)
 
 ## AI use
 
