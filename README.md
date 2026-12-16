@@ -3,6 +3,7 @@
 Show Tracker is a website where you keep a personal watchlist of TV shows. You can search for a show, mark it as plan to watch, watching, finished or dropped, log how many episodes you have watched, rate it from 1 to 5, and leave comments. Show details and episode lists come from the TVmaze API. Every user has their own account and can only change their own items.
 
 ![Search page](docs/screenshots/search.png)
+![Search page](docs/screenshots/search2.png)
 ![Show details page](docs/screenshots/details.png)
 ![Watchlist page](docs/screenshots/watchlist.png)
 

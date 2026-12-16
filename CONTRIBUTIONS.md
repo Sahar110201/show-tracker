@@ -26,9 +26,9 @@ For M4 I connected the API to MongoDB with Mongoose. I wrote `db.js` which turns
 
 For M5 I made sure that only the right people are able to change things. I also made the routes that add, edit or delete the watchlist items and comments and it requires the user to login so someone who is not logged in will get a 401 error. I also added an owner to every watchlist item and comment and the owner is saved from the logged-in user, never from what the user sends. I also made it so a user cannot edit or delete someone else's item and they get a 403 error even if they try. The watchlist now only shows the user that is logged in its own items. I also updated the seed script so every item and comment has an owner. 
 
-## M6: README
+## M6: README, Overview and Individual Walkthough Video
 
-For M6, I wrote the root README with the live links, the test account, the screenshots and the instructions for running the app,
+For M6, I wrote the root README with the live links, the test account, the screenshots and the instructions for running the app. Also created the project overview and individual walkthrough videos demonstrating the Show Tracker's purpose, functionality and key features. Presented the frontend search and show details pages and explained the backend ownership verification process using `checkOwner`, including authentication, authorization, and error handling to protect users' watchlist items and comments.
 
 ## Misha
 
